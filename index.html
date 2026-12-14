@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>VIP360 — نادي العضوية</title>
+<style>
+  :root{
+    --bg:#0b0d12; --card:#151922; --card2:#1c2230; --line:#2a3142;
+    --gold:#e8b44a; --gold2:#f6d78a; --text:#f2f4f8; --muted:#98a1b3; --ok:#38c172; --bad:#e05a5a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+  body{padding:18px 16px 40px;max-width:520px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(145deg,var(--gold),#b9832a);color:#1a1206;font-weight:800;font-size:15px}
+  .brand h1{font-size:18px;margin:0;letter-spacing:.3px}
+  .brand small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:2px}
+  .btn{border:0;border-radius:14px;padding:14px 18px;font-size:15px;font-weight:700;
+    cursor:pointer;font-family:inherit;width:100%;transition:.15s}
+  .btn-gold{background:linear-gradient(145deg,var(--gold2),var(--gold));color:#1a1206}
+  .btn-gold:active{transform:scale(.985)}
+  .btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+  .hero{background:linear-gradient(160deg,#1d2230,#12151d);border:1px solid #33405c}
+  .hero h2{margin:0 0 8px;font-size:20px;line-height:1.35}
+  .hero p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+  .pill{display:inline-block;font-size:11px;padding:5px 10px;border-radius:999px;
+    background:rgba(232,180,74,.14);color:var(--gold2);margin-bottom:12px;font-weight:700}
+  .status{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .status .who{font-size:13px;color:var(--muted)}
+  .badge{font-size:11px;padding:4px 9px;border-radius:999px;font-weight:700}
+  .badge.on{background:rgba(56,193,114,.15);color:var(--ok)}
+  .badge.off{background:rgba(224,90,90,.15);color:var(--bad)}
+  h3.sec{font-size:14px;color:var(--muted);font-weight:600;margin:26px 4px 12px}
+  .tier{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px}
+  .tier.best{border-color:var(--gold);background:linear-gradient(150deg,#1e1a10,#151922)}
+  .tier .name{font-weight:700;font-size:15px}
+  .tier .sub{color:var(--muted);font-size:12px;margin-top:4px}
+  .tier .price{text-align:center;min-width:82px}
+  .tier .price b{display:block;font-size:18px;color:var(--gold2)}
+  .tier .price span{font-size:10px;color:var(--muted)}
+  .offer{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:14px;margin-bottom:10px}
+  .offer .ico{width:42px;height:42px;border-radius:12px;background:var(--card2);display:grid;
+    place-items:center;font-size:20px;flex:0 0 auto}
+  .offer .t{font-weight:700;font-size:14px}
+  .offer .d{color:var(--muted);font-size:12px;margin-top:3px;line-height:1.5}
+  .code{margin-top:8px;font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:1px;
+    background:var(--card2);border:1px dashed var(--line);border-radius:10px;padding:9px 12px;text-align:center}
+  .locked{filter:blur(4px);opacity:.5;user-select:none;pointer-events:none}
+  .note{color:var(--muted);font-size:12px;line-height:1.7;text-align:center;margin-top:18px}
+  .banner{background:rgba(224,90,90,.12);border:1px solid rgba(224,90,90,.35);color:#ffb4b4;
+    border-radius:12px;padding:12px;font-size:13px;line-height:1.6;margin-bottom:16px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#232b3b;
+    border:1px solid var(--line);padding:12px 18px;border-radius:12px;font-size:13px;max-width:88%;
+    text-align:center;opacity:0;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1}
+  .spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(0,0,0,.25);
+    border-top-color:#1a1206;border-radius:50%;animation:r .7s linear infinite;vertical-align:-2px;margin-left:6px}
+  @keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">360</div>
+    <div>
+      <h1>VIP360</h1>
+      <small>نادي العضوية داخل Pi</small>
+    </div>
+  </div>
+  <button class="btn btn-ghost" id="signinBtn" style="width:auto;padding:10px 14px;font-size:13px">دخول</button>
+</header>
+
+<div id="browserWarn" class="banner" style="display:none">
+  افتح التطبيق من داخل Pi Browser عشان تقدر تسجّل دخول وتدفع.
+</div>
+
+<div class="card hero">
+  <div class="pill">عضوية واحدة · مزايا متجددة</div>
+  <h2>ادفع مرة واحدة، وافتح عروض التجار طول العضوية.</h2>
+  <p>كل شهر بنضيف عروض جديدة من مطاعم وكافيهات وجيم وخدمات. الأعضاء بياخدوا كود خصم شغال جوه التطبيق، والتجار بيوصلوا لعملاء جدد من شبكة Pi.</p>
+</div>
+
+<div class="card">
+  <div class="status">
+    <div>
+      <div class="who" id="whoAmI">مش مسجّل دخول</div>
+      <div id="memberLine" style="font-size:13px;margin-top:6px;color:var(--muted)">اختار عضوية تحت</div>
+    </div>
+    <span class="badge off" id="memberBadge">غير عضو</span>
+  </div>
+</div>
+
+<h3 class="sec">العضويات</h3>
+<div id="tiers"></div>
+
+<h3 class="sec">عروض الأعضاء</h3>
+<div id="offers"></div>
+
+<p class="note">
+  الدفع بيتم بالـ Pi عن طريق Pi Browser.<br />
+  كل عضوية مرتبطة بحسابك في Pi.
+</p>
+
+<div class="card">
+  <h3 class="sec" style="margin-top:0">جرّب استلام Test-Pi</h3>
+  <p style="font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 14px">دوس الزرار وهنبعتلك 0.01 Test-Pi من محفظة التطبيق. للتجربة على Testnet بس.</p>
+  <button class="btn btn-ghost" id="rewBtn" style="width:100%">استلم 0.01 Test-Pi</button>
+  <div id="rewMsg" style="font-size:12px;color:var(--muted);margin-top:10px;min-height:16px;line-height:1.6"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<script>
+/* ===================== إعدادات ===================== */
+// غيّر sandbox إلى false بعد ما تعمل تطبيق Mainnet في الكونسول
+const SANDBOX = true;
+
+const TIERS = [
+  { id: "vip_month", name: "شهر واحد", sub: "للتجربة", pi: 1,  days: 30,  best: false },
+  { id: "vip_quarter", name: "3 شهور", sub: "الأكثر اختياراً", pi: 5, days: 90,  best: true  },
+  { id: "vip_year", name: "سنة كاملة", sub: "أفضل قيمة", pi: 12, days: 365, best: false }
+];
+
+const OFFERS = [
+  { ico: "🍽️", t: "خصم 15% في مطعم بحري", d: "على كل الأوردرات، طول أيام الأسبوع.", code: "VIP360-SEA15" },
+  { ico: "☕", t: "قهوة تانية مجاناً", d: "في الكافيهات المشاركة، من 9 لـ 12 صباحاً.", code: "VIP360-COFFEE" },
+  { ico: "🏋️", t: "أسبوع جيم مجاني", d: "لأي عضو جديد، مرة واحدة.", code: "VIP360-GYM7" },
+  { ico: "🚗", t: "خصم 20% على غسيل العربية", d: "في المحطات المشاركة.", code: "VIP360-WASH20" },
+  { ico: "💇", t: "خصم 25% على أول زيارة", d: "في صالونات الحلاقة المشاركة.", code: "VIP360-CUT25" },
+  { ico: "📱", t: "صيانة موبايل بدون مصنعية", d: "قطع الغيار بس، على الإصلاحات البسيطة.", code: "VIP360-FIX" }
+];
+
+/* ===================== حالة ===================== */
+let user = null;
+let membership = null;
+
+const $ = (id) => document.getElementById(id);
+
+function toast(msg, ms = 2600) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove("show"), ms);
+}
+
+function storeKey(uid) { return "vip360:member:" + uid; }
+
+function loadMembership(uid) {
+  try {
+    const raw = localStorage.getItem(storeKey(uid));
+    if (!raw) return null;
+    const m = JSON.parse(raw);
+    if (!m || !m.expiresAt) return null;
+    return m;
+  } catch (e) { return null; }
+}
+
+function saveMembership(uid, m) {
+  localStorage.setItem(storeKey(uid), JSON.stringify(m));
+}
+
+function isActive(m) {
+  return !!(m && m.expiresAt && new Date(m.expiresAt).getTime() > Date.now());
+}
+
+function fmtDate(iso) {
+  try {
+    return new Date(iso).toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" });
+  } catch (e) { return iso; }
+}
+
+/* ===================== رسم ===================== */
+function renderTiers() {
+  const active = isActive(membership);
+  $("tiers").innerHTML = TIERS.map((t) => `
+    <div class="tier ${t.best ? "best" : ""}">
+      <div>
+        <div class="name">${t.name}${t.best ? " ⭐" : ""}</div>
+        <div class="sub">${t.sub} · ${t.days} يوم</div>
+      </div>
+      <div class="price">
+        <b>${t.pi} π</b>
+        <span>مرة واحدة</span>
+      </div>
+      <button class="btn ${t.best ? "btn-gold" : "btn-ghost"}"
+        style="width:auto;padding:11px 14px;font-size:13px"
+        onclick="buy('${t.id}')" ${active ? "disabled" : ""}>
+        ${active ? "مفعّلة" : "اشترك"}
+      </button>
+    </div>
+  `).join("");
+}
+
+function renderOffers() {
+  const active = isActive(membership);
+  $("offers").innerHTML = OFFERS.map((o) => `
+    <div class="offer">
+      <div class="ico">${o.ico}</div>
+      <div style="flex:1">
+        <div class="t">${o.t}</div>
+        <div class="d">${o.d}</div>
+        <div class="code ${active ? "" : "locked"}">${active ? o.code : "XXXX-XXXX-XXXX"}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderStatus() {
+  if (!user) {
+    $("whoAmI").textContent = "مش مسجّل دخول";
+    $("memberLine").textContent = "سجّل دخول بـ Pi الأول";
+    $("memberBadge").className = "badge off";
+    $("memberBadge").textContent = "غير عضو";
+    $("signinBtn").textContent = "دخول";
+    return;
+  }
+  $("whoAmI").textContent = "@" + (user.username || "pioneer");
+  $("signinBtn").textContent = "خروج";
+  if (isActive(membership)) {
+    $("memberBadge").className = "badge on";
+    $("memberBadge").textContent = "عضو";
+    $("memberLine").textContent = "العضوية سارية لحد " + fmtDate(membership.expiresAt);
+  } else {
+    $("memberBadge").className = "badge off";
+    $("memberBadge").textContent = "غير عضو";
+    $("memberLine").textContent = membership ? "العضوية انتهت" : "اختار عضوية تحت";
+  }
+}
+
+function renderAll() { renderStatus(); renderTiers(); renderOffers(); }
+
+/* ===================== Pi ===================== */
+const hasPi = () => typeof window.Pi !== "undefined";
+
+async function onIncompletePaymentFound(payment) {
+  try {
+    await fetch("/api/pay", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "incomplete", payment })
+    });
+  } catch (e) { /* الشبكة قطعت */ }
+}
+
+async function signIn() {
+  if (!hasPi()) { toast("افتح التطبيق من Pi Browser"); return; }
+  const btn = $("signinBtn");
+  btn.disabled = true;
+  try {
+    const scopes = ["username", "payments", "wallet_address"];
+    const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
+    user = auth.user;
+    membership = loadMembership(user.uid);
+    renderAll();
+    toast("أهلاً @" + (user.username || "pioneer"));
+  } catch (e) {
+    toast("مش عارف أسجّل الدخول. جرّب تاني.");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function buy(tierId) {
+  if (!user) { toast("سجّل دخول الأول"); return; }
+  if (!hasPi()) { toast("افتح التطبيق من Pi Browser"); return; }
+  const tier = TIERS.find((t) => t.id === tierId);
+  if (!tier) return;
+
+  const btn = $("signinBtn");
+  btn.disabled = true;
+
+  const onReadyForServerApproval = async (paymentId) => {
+    try {
+      const r = await fetch("/api/pay", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "approve", paymentId })
+      });
+      if (!r.ok) throw new Error("approve failed");
+    } catch (e) {
+      toast("الموافقة على الدفع فشلت");
+      throw e;
+    }
+  };
+
+  const onReadyForServerCompletion = async (paymentId, txid) => {
+    try {
+      const r = await fetch("/api/pay", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "complete", paymentId, txid })
+      });
+      if (!r.ok) throw new Error("complete failed");
+      const expires = new Date(Date.now() + tier.days * 86400000).toISOString();
+      membership = { tier: tier.id, expiresAt: expires, paymentId };
+      saveMembership(user.uid, membership);
+      renderAll();
+      toast("تم! العضوية سارية لحد " + fmtDate(expires), 4000);
+    } catch (e) {
+      toast("الدفع اتنفذ بس التسجيل فشل. كلّمنا.");
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  const onCancel = async (paymentId) => {
+    btn.disabled = false;
+    try {
+      await fetch("/api/pay", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "cancel", paymentId })
+      });
+    } catch (e) {}
+    toast("اتلغى");
+  };
+
+  const onError = (error, payment) => {
+    btn.disabled = false;
+    console.error("payment error", error, payment);
+    toast("حصلت مشكلة في الدفع");
+  };
+
+  try {
+    await window.Pi.createPayment(
+      {
+        amount: tier.pi,
+        memo: "VIP360 — " + tier.name,
+        metadata: { product: "vip360_membership", tierId: tier.id, days: tier.days }
+      },
+      { onReadyForServerApproval, onReadyForServerCompletion, onCancel, onError }
+    );
+  } catch (e) {
+    btn.disabled = false;
+    toast("مش عارف أبدأ الدفع");
+  }
+}
+
+/* ===================== استلام Test-Pi ===================== */
+async function rewardMe() {
+  const btn = $("rewBtn");
+  const msg = $("rewMsg");
+  const say = (t) => { msg.textContent = t; };
+  btn.disabled = true;
+  say("جارٍ الإرسال…");
+  if (!user) {
+    try { await signIn(); } catch (e) { }
+  }
+  if (!user || !user.uid) {
+    btn.disabled = false;
+    say("محتاج تسجل دخول Pi الأول.");
+    return;
+  }
+  try {
+    const r = await fetch("/api/reward", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ uid: user.uid })
+    });
+    const j = await r.json();
+    if (j && j.ok) {
+      say("تم! وصلك 0.01 Test-Pi ✅");
+    } else {
+      btn.disabled = false;
+      say("مشكلة: " + ((j && j.e) || "unknown") + (j && j.data ? " | " + JSON.stringify(j.data) : ""));
+    }
+  } catch (e) {
+    btn.disabled = false;
+    say("مشكلة: " + ((e && e.message) || e));
+  }
+}
+
+/* ===================== إقلاع ===================== */
+window.buy = buy;
+
+(function boot() {
+  if (hasPi()) {
+    try { window.Pi.init({ version: "2.0", sandbox: SANDBOX }); }
+    catch (e) { console.error("Pi.init failed", e); }
+  } else {
+    $("browserWarn").style.display = "block";
+  }
+
+  $("signinBtn").addEventListener("click", () => {
+    if (user) {
+      user = null; membership = null;
+      renderAll();
+      toast("تم الخروج");
+      return;
+    }
+    signIn();
+  });
+
+  $("rewBtn").addEventListener("click", rewardMe);
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
